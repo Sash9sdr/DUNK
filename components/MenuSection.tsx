@@ -1,105 +1,125 @@
-
 import React from 'react';
-import { MenuSectionData } from '../types';
+import { MenuItem, MenuSectionData } from '../types';
 import { MenuItemCard } from './MenuItemCard';
-import { motion, Variants } from 'framer-motion';
 
 interface MenuSectionProps {
   section: MenuSectionData;
   index: number;
 }
 
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.1
-    }
-  }
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { 
-    opacity: 1, 
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: "easeOut"
-    }
-  }
-};
-
-export const MenuSection: React.FC<MenuSectionProps> = ({ section, index }) => {
+export const MenuSection: React.FC<MenuSectionProps> = ({
+  section,
+  index,
+}) => {
   const isChineseTheme = section.id === 'kitay-chay';
-  const isSpecialSection = section.id === 'special-cocktails';
+  const isSpecialBar = section.id === 'special-cocktails';
+
+  const hasGroups = section.items.some((item) => !!item.group);
+
+  const groupedItems: { groupName: string | null; items: MenuItem[] }[] = [];
+  if (hasGroups) {
+    section.items.forEach((item) => {
+      const groupName = item.group || null;
+      const lastGroup = groupedItems[groupedItems.length - 1];
+      if (lastGroup && lastGroup.groupName === groupName) {
+        lastGroup.items.push(item);
+      } else {
+        groupedItems.push({ groupName, items: [item] });
+      }
+    });
+  } else {
+    groupedItems.push({ groupName: null, items: section.items });
+  }
+
+  const sectionNum = String(index + 1).padStart(2, '0');
 
   return (
-    <motion.section 
-      id={section.id} 
-      variants={containerVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-100px" }}
-      className={`relative ${isChineseTheme ? 'py-6 px-2 rounded-2xl bg-gradient-to-b from-[#1c0808] to-transparent border border-red-900/30' : ''} ${isSpecialSection ? 'mb-20' : ''}`}
+    <section
+      id={section.id}
+      className={
+        isChineseTheme
+          ? 'py-5 sm:py-8 px-3.5 sm:px-6 rounded-2xl bg-[#110808]/80 border border-amber-500/15'
+          : ''
+      }
     >
-      <div className="mb-6 flex items-baseline gap-4 pt-4">
+      <div className="mb-4 sm:mb-6 flex items-baseline gap-3 sm:gap-4">
         {isChineseTheme ? (
           <>
-            <div className="h-px flex-grow bg-gradient-to-r from-transparent to-amber-700/40"></div>
-            <h2 className="text-xl sm:text-2xl font-serif font-medium text-amber-500 tracking-widest uppercase px-4 border-x border-amber-900/30">
+            <div className="h-px flex-grow bg-amber-500/20" />
+            <h2 className="text-lg sm:text-2xl font-serif font-medium text-amber-400 tracking-wide px-2 text-center">
               {section.title}
             </h2>
-            <div className="h-px flex-grow bg-gradient-to-l from-transparent to-amber-700/40"></div>
+            <div className="h-px flex-grow bg-amber-500/20" />
           </>
         ) : (
           <>
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[9px] tracking-[0.3em] font-bold text-menu-highlight/85 uppercase block mb-0.5">
-                Глава • {index + 1}
+            <div className="flex items-baseline gap-2.5 sm:gap-3">
+              <span className="font-mono text-xs font-medium text-menu-highlight tabular-nums">
+                {sectionNum}
               </span>
-              <h2 className={`text-xl sm:text-2xl font-display font-medium tracking-[0.12em] uppercase ${isSpecialSection ? 'text-menu-highlight' : 'text-white/95'}`}>
+              <h2 className="font-display text-base sm:text-2xl font-semibold text-white tracking-tight">
                 {section.title}
               </h2>
             </div>
-            <div className="h-[1px] flex-grow bg-gradient-to-r from-menu-highlight/40 via-menu-highlight/5 to-transparent"></div>
+            <div className="h-px flex-grow bg-white/[0.08]" />
+            <span className="font-mono text-xs text-white/35 tabular-nums whitespace-nowrap shrink-0">
+              {section.items.length}
+            </span>
           </>
         )}
       </div>
 
       {section.note && (
-        <div className={`
-          mb-6 p-4 rounded-xl text-sm leading-relaxed border
-          ${isChineseTheme 
-            ? 'bg-[#2a0e0e]/50 border-amber-900/30 text-amber-100/70 font-serif' 
-            : 'bg-menu-surface/30 border-white/5 text-menu-muted/80'
-          }
-        `}>
+        <div
+          className={`mb-5 p-3.5 sm:p-4 rounded-xl text-xs sm:text-sm leading-relaxed border ${
+            isChineseTheme
+              ? 'bg-amber-950/20 border-amber-500/15 text-amber-100/75 font-serif'
+              : 'bg-white/[0.03] border-white/[0.06] text-white/65'
+          }`}
+        >
           {section.note.split('\n').map((line, i) => (
-            <p key={i} className={i > 0 ? "mt-1" : ""}>{line}</p>
+            <p key={i} className={i > 0 ? 'mt-1' : ''}>
+              {line}
+            </p>
           ))}
         </div>
       )}
 
       {section.subHeader && (
-        <h3 className="text-[11px] font-semibold text-menu-highlight uppercase tracking-[0.2em] mb-4 mt-8 pl-1">
+        <p className="text-xs font-medium text-white/50 mb-3.5">
           {section.subHeader}
-        </h3>
+        </p>
       )}
 
-      {/* Special Layout Logic */}
-      <motion.div 
-        layout 
-        className={`grid gap-4 sm:gap-6 ${isSpecialSection ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}
-      >
-        {section.items.map((item, idx) => (
-          <motion.div layout key={`${section.id}-${idx}`} variants={itemVariants}>
-            <MenuItemCard item={item} specialTheme={isChineseTheme ? 'chinese' : undefined} />
-          </motion.div>
+      <div className="space-y-6 sm:space-y-8">
+        {groupedItems.map((grp, gIdx) => (
+          <div key={grp.groupName || `group-${gIdx}`}>
+            {grp.groupName && (
+              <div className="flex items-center gap-3 mb-3 sm:mb-4">
+                <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] text-white/55">
+                  {grp.groupName}
+                </h3>
+                <div className="h-px flex-grow bg-white/[0.05]" />
+              </div>
+            )}
+            <div
+              className={`grid gap-3 sm:gap-5 ${
+                isSpecialBar
+                  ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
+                  : 'grid-cols-1 md:grid-cols-2'
+              }`}
+            >
+              {grp.items.map((item, idx) => (
+                <MenuItemCard
+                  key={`${section.id}-${grp.groupName || 'base'}-${item.title}-${idx}`}
+                  item={item}
+                  specialTheme={isChineseTheme ? 'chinese' : undefined}
+                />
+              ))}
+            </div>
+          </div>
         ))}
-      </motion.div>
-    </motion.section>
+      </div>
+    </section>
   );
 };

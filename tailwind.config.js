@@ -12,20 +12,21 @@ export default {
     extend: {
       colors: {
         menu: {
-          bg: '#0a0a0a',
-          card: '#121212',
-          surface: '#1f1f1f',
-          border: '#2a2a2a',
-          text: '#ededed',
-          muted: '#888888',
-          accent: '#ffffff',
+          bg: '#070709',
+          card: '#101014',
+          surface: '#17171D',
+          border: '#24242D',
+          text: '#F4F4F6',
+          muted: '#9494A3',
+          accent: '#FFFFFF',
           highlight: 'rgb(var(--highlight-rgb) / <alpha-value>)', 
         }
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        display: ['Oswald', 'sans-serif'],
+        sans: ['Manrope', 'sans-serif'],
+        display: ['Unbounded', 'sans-serif'],
         serif: ['Playfair Display', 'serif'],
+        mono: ['JetBrains Mono', 'monospace'],
         pixel: ['"Press Start 2P"', 'cursive'],
       },
       backgroundImage: {

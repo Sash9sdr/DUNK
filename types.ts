@@ -3,6 +3,7 @@ export interface MenuVariation {
   name?: string;
   weight?: string;
   price: number | string;
+  description?: string;
 }
 
 export interface MenuItem {
@@ -11,6 +12,7 @@ export interface MenuItem {
   variations?: MenuVariation[];
   price?: number | string; // Fallback for simple items without variations
   weight?: string; // Fallback for simple items
+  group?: string; // Optional sub-group label (e.g. Большие, Малые, Шары)
   isSpicy?: boolean;
   alcoholStrength?: 'light' | 'medium' | 'strong'; // New field for cocktails
   isHighlighted?: boolean;
@@ -35,4 +37,4 @@ export interface MenuSectionData {
   subHeader?: string; // For things like "Малые роллы (8 шт.)"
 }
 
-export type MenuType = 'kitchen' | 'bar' | 'special-bar' | 'special-food';
+export type MenuType = 'kitchen' | 'bar' | 'special-bar';

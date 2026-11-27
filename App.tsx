@@ -1,90 +1,92 @@
-
-import React, { useState, useEffect, useMemo } from 'react';
-import { KITCHEN_MENU, BAR_MENU, SPECIAL_FOOD_MENU, SPECIAL_BAR_MENU } from './constants';
+import { useState, useEffect, useMemo } from 'react';
+import { KITCHEN_MENU, BAR_MENU, SPECIAL_BAR_MENU } from './constants';
 import { MenuType } from './types';
 import { Logo } from './components/Logo';
 import { MenuToggle } from './components/MenuToggle';
 import { CategoryNav } from './components/CategoryNav';
 import { MenuSection } from './components/MenuSection';
-import { LoadingScreen } from './components/LoadingScreen';
 import { BeerGame } from './components/BeerGame';
 import { FluidBackground } from './components/FluidBackground';
 import { motion, AnimatePresence, useMotionValue, animate } from 'framer-motion';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Gamepad2 } from 'lucide-react';
+
+const MENU_META: Record<MenuType, { title: string; subtitle: string }> = {
+  kitchen: {
+    title: 'Кухня',
+    subtitle: 'Роллы, вок, стритфуд, салаты и горячие блюда',
+  },
+  bar: {
+    title: 'Бар',
+    subtitle: 'Авторские коктейли, чайная церемония, кофе и лимонады',
+  },
+  'special-bar': {
+    title: 'Special Bar',
+    subtitle: 'Сезонные авторские коктейли от бар-команды DUNK',
+  },
+};
 
 function App() {
   const [activeMenu, setActiveMenu] = useState<MenuType>('kitchen');
-  const [isLoading, setIsLoading] = useState(true);
   const [isGameOpen, setIsGameOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.matchMedia('(max-width: 768px)').matches);
-    checkMobile(); // Check on mount
+    checkMobile();
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
+      setScrolled(window.scrollY > 36);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-  
+
   const currentMenu = useMemo(() => {
     switch (activeMenu) {
-      case 'kitchen': return KITCHEN_MENU;
-      case 'bar': return BAR_MENU;
-      case 'special-bar': return SPECIAL_BAR_MENU;
-      case 'special-food': return SPECIAL_FOOD_MENU;
-      default: return KITCHEN_MENU;
+      case 'kitchen':
+        return KITCHEN_MENU;
+      case 'bar':
+        return BAR_MENU;
+      case 'special-bar':
+        return SPECIAL_BAR_MENU;
+      default:
+        return KITCHEN_MENU;
     }
   }, [activeMenu]);
 
   const themeProgress = useMotionValue(0);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 600);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
     let target = 0;
     if (activeMenu === 'kitchen') target = 0;
     else if (activeMenu === 'bar') target = 1;
     else if (activeMenu === 'special-bar') target = 2;
-    else if (activeMenu === 'special-food') target = 3;
-    
+
     const controls = animate(themeProgress, target, {
-      duration: 1,
-      ease: [0.16, 1, 0.3, 1], // spring-like elegant ease
+      duration: 0.7,
+      ease: [0.16, 1, 0.3, 1],
       onUpdate: (latest) => {
         let r, g, b;
-        if (latest <= 1) { // Kitchen (Red) -> Bar (Blue)
+        if (latest <= 1) {
           r = Math.round(255 + (51 - 255) * latest);
           g = Math.round(0 + (102 - 0) * latest);
           b = Math.round(51 + (255 - 51) * latest);
-        } else if (latest <= 2) { // Bar (Blue) -> Special Bar (Purple)
+        } else {
           const p = latest - 1;
           r = Math.round(51 + (147 - 51) * p);
           g = Math.round(102 + (51 - 102) * p);
           b = Math.round(255 + (234 - 255) * p);
-        } else { // Special Bar (Purple) -> Special Food (Orange)
-          const p = latest - 2;
-          r = Math.round(147 + (245 - 147) * p);
-          g = Math.round(51 + (110 - 51) * p);
-          b = Math.round(234 + (11 - 234) * p);
         }
         document.documentElement.style.setProperty('--highlight-rgb', `${r} ${g} ${b}`);
-      }
+      },
     });
-    
+
     return () => controls.stop();
   }, [activeMenu, themeProgress]);
 
@@ -94,101 +96,102 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const menuInfo = MENU_META[activeMenu];
+  const hasCategoryNav = currentMenu.length > 1;
+
   return (
     <>
-      <AnimatePresence mode="wait">
-        {isLoading && (
-          <motion.div
-            key="loader"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-[100]"
-          >
-            <LoadingScreen />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Game Overlay */}
       <AnimatePresence>
         {!isMobile && isGameOpen && (
           <motion.div
-             initial={{ opacity: 0 }}
-             animate={{ opacity: 1 }}
-             exit={{ opacity: 0 }}
-             className="fixed inset-0 z-[200]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[200]"
           >
-             <BeerGame isOpen={isGameOpen} onClose={() => setIsGameOpen(false)} />
+            <BeerGame isOpen={isGameOpen} onClose={() => setIsGameOpen(false)} />
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div className="min-h-[100dvh] relative flex flex-col bg-[#050000] overflow-x-hidden selection:bg-menu-highlight selection:text-white transform-gpu">
-        
-        {/* Interactive Dynamic Fluid Glass Ambient Background */}
+      <div className="min-h-[100dvh] relative flex flex-col bg-[#070709] text-[#F4F4F6] overflow-x-clip">
         <FluidBackground activeMenu={activeMenu} isMobile={isMobile} />
 
-        <header className={`fixed z-50 transform-gpu pointer-events-none transition-all duration-300 ${scrolled ? 'top-1 left-2 right-2 sm:top-2' : 'top-2 left-2 right-2 sm:top-4 sm:left-4 sm:right-4'}`}>
-          <div className={`relative mx-auto bg-black/40 backdrop-blur-3xl border border-white/[0.08] border-t-white/[0.12] border-b-white/[0.02] shadow-[0_12px_32px_rgba(0,0,0,0.5)] transition-all duration-300 flex flex-col items-center pointer-events-auto ${
-            scrolled 
-              ? 'max-w-2xl rounded-[20px] px-2 sm:px-4 pt-1 pb-1' 
-              : 'max-w-4xl rounded-[24px] px-3 sm:px-6 pt-2 pb-1'
-          }`}>
-            <div className={`w-full flex items-center justify-center relative transition-all duration-300 origin-top overflow-hidden ${
-              scrolled ? 'h-0 opacity-0 mb-0 scale-y-0 pointers-events-none' : 'h-11 sm:h-16 opacity-100 mb-1.5'
-            }`}>
-               <Logo compact={scrolled} />
-               {/* Game Launch Button */}
-               {!isMobile && (
-                 <button 
+        {/* Fixed Compact Top Navigation (always visible on scroll on mobile and desktop) */}
+        <header className="fixed top-0 left-0 right-0 z-50 bg-[#070709]/88 backdrop-blur-xl border-b border-white/[0.07]">
+          <div className="max-w-6xl mx-auto px-3 sm:px-6">
+            <div className="flex items-center justify-between gap-2 sm:gap-6 h-12 sm:h-14">
+              <a
+                href="#top"
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="flex items-center shrink-0 focus-visible:outline-none"
+                aria-label="DUNK наверх"
+              >
+                <Logo compact={scrolled || isMobile} />
+              </a>
+
+              <div className="flex items-center justify-center overflow-x-auto no-scrollbar">
+                <MenuToggle activeMenu={activeMenu} onToggle={handleToggle} />
+              </div>
+
+              {!isMobile && (
+                <div className="flex items-center shrink-0">
+                  <button
+                    type="button"
                     onClick={() => setIsGameOpen(true)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-menu-highlight hover:text-white transition-all duration-300 p-2 opacity-85 hover:opacity-100"
-                    aria-label="Play Casino"
-                 >
-                    <div className="border border-menu-highlight/30 rounded-full px-2.5 py-0.5 font-display font-medium text-[9px] tracking-widest bg-menu-highlight/5 backdrop-blur-md hover:border-menu-highlight/80 hover:bg-menu-highlight/10 transition-all">
-                        PACMAN 🕹️
-                    </div>
-                 </button>
-               )}
+                    aria-label="Открыть мини-игру"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white/70 hover:text-white bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-menu-highlight"
+                  >
+                    <Gamepad2 className="w-3.5 h-3.5 text-menu-highlight" aria-hidden="true" />
+                    <span>Игра</span>
+                  </button>
+                </div>
+              )}
             </div>
-            
-            <div className={`w-full transition-all duration-300 overflow-hidden ${
-              scrolled 
-                ? (isMobile ? 'h-0 opacity-0 mb-0 scale-y-0 pointer-events-none' : 'mb-1') 
-                : 'mb-2'
-            }`}>
-               <MenuToggle activeMenu={activeMenu} onToggle={handleToggle} compact={scrolled} />
-            </div>
-            <CategoryNav sections={currentMenu} />
           </div>
+
+          <CategoryNav sections={currentMenu} />
         </header>
 
-        <main className="flex-grow relative z-10 max-w-4xl mx-auto w-full px-4 pt-[190px] sm:pt-[240px] pb-24">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeMenu}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-              className="space-y-14"
-            >
-              <div className="space-y-12">
-                {currentMenu.map((section, index) => (
-                  <MenuSection key={section.id} section={section} index={index} />
-                ))}
-              </div>
-            </motion.div>
-          </AnimatePresence>
+        <main
+          id="top"
+          className={`flex-grow relative z-10 max-w-6xl mx-auto w-full px-3.5 sm:px-6 pb-20 ${
+            hasCategoryNav ? 'pt-[104px] sm:pt-[118px]' : 'pt-[68px] sm:pt-[78px]'
+          }`}
+        >
+          <div className="mb-7 sm:mb-10 pb-5 sm:pb-6 border-b border-white/[0.07]">
+            <h1 className="font-display text-2xl sm:text-4xl font-semibold text-white tracking-tight">
+              {menuInfo.title}
+            </h1>
+            <p className="mt-1.5 text-xs sm:text-base text-white/55 leading-relaxed">
+              {menuInfo.subtitle}
+            </p>
+          </div>
+
+          <div className="space-y-10 sm:space-y-14">
+            {currentMenu.map((section, index) => (
+              <MenuSection
+                key={`${activeMenu}-${section.id}`}
+                section={section}
+                index={index}
+              />
+            ))}
+          </div>
         </main>
 
-        <footer className="relative z-10 py-16 border-t border-white/5 bg-black text-center">
-          <div className="flex flex-col items-center justify-center gap-6">
-            <div className="w-16 h-px bg-menu-highlight/10"></div>
-            <p className="text-[9px] text-menu-muted/30 uppercase tracking-[0.4em] font-bold">
-              © 2025 DUNK Digital Menu
-            </p>
+        <footer className="relative z-10 py-8 border-t border-white/[0.06] bg-[#070709]/80">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between text-xs text-white/40">
+            <span>© 2026 DUNK</span>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="hover:text-white transition-colors"
+            >
+              Наверх
+            </button>
           </div>
         </footer>
       </div>
@@ -196,14 +199,15 @@ function App() {
       <AnimatePresence>
         {scrolled && (
           <motion.button
-            initial={{ opacity: 0, scale: 0.8, y: 20 }}
+            initial={{ opacity: 0, scale: 0.9, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: 20 }}
+            exit={{ opacity: 0, scale: 0.9, y: 12 }}
+            transition={{ duration: 0.2 }}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="fixed bottom-6 right-6 z-50 p-3.5 rounded-full bg-black/60 backdrop-blur-xl border border-white/[0.12] text-white hover:text-menu-highlight shadow-[0_12px_24px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.15)] hover:border-menu-highlight/40 transition-all group pointer-events-auto cursor-pointer"
+            className="fixed bottom-4 right-4 z-50 p-3 rounded-full bg-[#14141A]/90 backdrop-blur-lg border border-white/[0.12] text-white/85 hover:text-white hover:border-menu-highlight/50 shadow-lg transition-colors cursor-pointer"
             aria-label="Наверх"
           >
-            <ArrowUp className="w-5 h-5 transition-transform duration-300 group-hover:-translate-y-0.5" />
+            <ArrowUp className="w-4 h-4" />
           </motion.button>
         )}
       </AnimatePresence>

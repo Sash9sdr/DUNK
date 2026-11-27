@@ -4,13 +4,13 @@
 @tailwind utilities;
 
 :root {
-  /* Bold Red */
   --highlight-rgb: 255 0 51;
 }
 
 body {
-  background-color: #000000;
-  color: #ffffff;
+  background-color: #070709;
+  color: #f4f4f6;
+  font-family: 'Manrope', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   margin: 0;
@@ -23,39 +23,27 @@ body {
   content: ""; 
   position: fixed; 
   inset: 0; 
-  background-color: #000000; 
+  background-color: #070709; 
   z-index: 9999; 
-}
-
-@keyframes flash-red {
-  0%, 100% { color: rgba(255, 255, 255, 0.4); }
-  50% { color: rgba(255, 0, 51, 1); text-shadow: 0 0 10px rgba(255, 0, 51, 0.5); }
-}
-
-.animate-flash-red {
-  animation: flash-red 2s infinite ease-in-out;
 }
 
 /* Hide scrollbar for Chrome, Safari and Opera */
 .no-scrollbar::-webkit-scrollbar {
-    display: none;
+  display: none;
 }
-/* Hide scrollbar for IE, Edge and Firefox */
 .no-scrollbar {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-/* Optimized Gradient Mask */
 .mask-gradient-right {
-  mask-image: linear-gradient(to right, black 85%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%);
-  will-change: mask-image;
+  mask-image: linear-gradient(to right, black 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 88%, transparent 100%);
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 240px; 
+  scroll-padding-top: 108px;
 }
 
 ::selection {
@@ -63,30 +51,13 @@ html {
   color: white;
 }
 
-/* OPTIMIZED ANIMATIONS - Avoiding Filter and Text-Shadow anims */
-@keyframes christmas-flash {
-  0%, 100% { opacity: 0.4; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1); }
-}
-
-.animate-christmas-flash {
-  animation: christmas-flash 3s infinite ease-in-out;
-  will-change: transform, opacity;
-}
-
-/* Optimized Special Blinking - NO text-shadow to save FPS */
-@keyframes special-blink {
-  0%, 100% { 
-    color: rgba(255, 255, 255, 0.5);
-    opacity: 0.8;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  50% { 
-    color: #10b981;
-    opacity: 1;
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
-}
-
-.animate-special-blink {
-  animation: special-blink 2s infinite ease-in-out;
-  will-change: opacity, color;
 }
